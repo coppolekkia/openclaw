@@ -1,7 +1,9 @@
 import fs from "node:fs/promises";
 import type { ThinkLevel } from "../../auto-reply/thinking.js";
-import { getGlobalHookRunner } from "../../plugins/hook-runner-global.js";
 import type { PluginHookBeforeAgentStartResult } from "../../plugins/types.js";
+import type { RunEmbeddedPiAgentParams } from "./run/params.js";
+import type { EmbeddedPiAgentMeta, EmbeddedPiRunResult } from "./types.js";
+import { getGlobalHookRunner } from "../../plugins/hook-runner-global.js";
 import { enqueueCommandInLane } from "../../process/command-queue.js";
 import { isMarkdownCapableMessageChannel } from "../../utils/message-channel.js";
 import { resolveOpenClawAgentDir } from "../agent-paths.js";
@@ -51,13 +53,11 @@ import { resolveGlobalLane, resolveSessionLane } from "./lanes.js";
 import { log } from "./logger.js";
 import { resolveModel } from "./model.js";
 import { runEmbeddedAttempt } from "./run/attempt.js";
-import type { RunEmbeddedPiAgentParams } from "./run/params.js";
 import { buildEmbeddedRunPayloads } from "./run/payloads.js";
 import {
   truncateOversizedToolResultsInSession,
   sessionLikelyHasOversizedToolResults,
 } from "./tool-result-truncation.js";
-import type { EmbeddedPiAgentMeta, EmbeddedPiRunResult } from "./types.js";
 import { describeUnknownError } from "./utils.js";
 
 type ApiKeyInfo = ResolvedProviderAuth;
@@ -536,6 +536,7 @@ export async function runEmbeddedPiAgent(
                 cfg: params.config,
                 sessionKey: params.sessionKey ?? params.sessionId,
                 provider,
+                model: modelId,
               })
             : undefined;
           const assistantErrorText =
@@ -902,6 +903,7 @@ export async function runEmbeddedPiAgent(
                       cfg: params.config,
                       sessionKey: params.sessionKey ?? params.sessionId,
                       provider,
+                      model: modelId,
                     })
                   : undefined) ||
                 lastAssistant?.errorMessage?.trim() ||
@@ -910,7 +912,7 @@ export async function runEmbeddedPiAgent(
                   : rateLimitFailure
                     ? "LLM request rate limited."
                     : billingFailure
-                      ? formatBillingErrorMessage(provider)
+                      ? formatBillingErrorMessage(provider, modelId)
                       : authFailure
                         ? "LLM request unauthorized."
                         : "LLM request failed.");
@@ -956,6 +958,7 @@ export async function runEmbeddedPiAgent(
             config: params.config,
             sessionKey: params.sessionKey ?? params.sessionId,
             provider,
+            model: modelId,
             verboseLevel: params.verboseLevel,
             reasoningLevel: params.reasoningLevel,
             toolResultFormat: resolvedToolResultFormat,
