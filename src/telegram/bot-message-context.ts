@@ -144,6 +144,7 @@ export const buildTelegramMessageContext = async ({
   groupAllowFrom,
   ackReactionScope,
   logger,
+  resolveGroupActivation,
   resolveGroupRequireMention,
   resolveTelegramGroupConfig,
   apiRoot: _apiRoot,
