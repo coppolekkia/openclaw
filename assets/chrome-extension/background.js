@@ -123,6 +123,10 @@ function onRelayClosed(reason) {
   tabs.clear()
   tabBySession.clear()
   childSessionToTab.clear()
+  for (const cleanup of pendingReattach.values()) {
+    cleanup()
+  }
+  pendingReattach.clear()
 }
 
 function sendToRelay(payload) {
@@ -250,6 +254,10 @@ async function attachTab(tabId, opts = {}) {
 }
 
 async function detachTab(tabId, reason) {
+  // Cancel any pending reattach
+  const cleanup = pendingReattach.get(tabId)
+  if (cleanup) cleanup()
+
   const tab = tabs.get(tabId)
   if (tab?.sessionId && tab?.targetId) {
     try {
