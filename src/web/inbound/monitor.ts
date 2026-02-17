@@ -371,6 +371,7 @@ export async function monitorWebInbox(options: {
           ? sock.sendMessage(jid, content)
           : sock.sendMessage(jid, content, options),
       sendPresenceUpdate: (presence, jid?: string) => sock.sendPresenceUpdate(presence, jid),
+      onWhatsApp: (jid: string) => sock.onWhatsApp(jid),
     },
     defaultAccountId: options.accountId,
   });
