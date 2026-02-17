@@ -1,3 +1,4 @@
+import type { SignalEventHandlerDeps, SignalReceivePayload } from "./event-handler.types.js";
 import { resolveHumanDelayConfig } from "../../agents/identity.js";
 import { hasControlCommand } from "../../auto-reply/command-detection.js";
 import { dispatchInboundMessage } from "../../auto-reply/dispatch.js";
@@ -23,8 +24,12 @@ import { logInboundDrop, logTypingFailure } from "../../channels/logging.js";
 import { resolveMentionGatingWithBypass } from "../../channels/mention-gating.js";
 import { createReplyPrefixOptions } from "../../channels/reply-prefix.js";
 import { recordInboundSession } from "../../channels/session.js";
+import { runSilentMessageIngest } from "../../channels/silent-ingest.js";
 import { createTypingCallbacks } from "../../channels/typing.js";
-import { resolveChannelGroupRequireMention } from "../../config/group-policy.js";
+import {
+  resolveChannelGroupIngest,
+  resolveChannelGroupRequireMention,
+} from "../../config/group-policy.js";
 import { readSessionUpdatedAt, resolveStorePath } from "../../config/sessions.js";
 import { danger, logVerbose, shouldLogVerbose } from "../../globals.js";
 import { enqueueSystemEvent } from "../../infra/system-events.js";
@@ -46,7 +51,6 @@ import {
   resolveSignalSender,
 } from "../identity.js";
 import { sendMessageSignal, sendReadReceiptSignal, sendTypingSignal } from "../send.js";
-import type { SignalEventHandlerDeps, SignalReceivePayload } from "./event-handler.types.js";
 import { renderSignalMentions } from "./mentions.js";
 export function createSignalEventHandler(deps: SignalEventHandlerDeps) {
   const inboundDebounceMs = resolveInboundDebounceMs({ cfg: deps.cfg, channel: "signal" });
@@ -588,6 +592,46 @@ export function createSignalEventHandler(deps: SignalEventHandlerDeps) {
             typeof envelope.timestamp === "number" ? String(envelope.timestamp) : undefined,
         },
       });
+
+      // Silent ingest: run hooks on non-mentioned messages
+      const ingestEnabled = resolveChannelGroupIngest({
+        cfg: deps.cfg,
+        channel: "signal",
+        groupId,
+        accountId: deps.accountId,
+      });
+      if (ingestEnabled && groupId) {
+        const timestamp =
+          typeof envelope.timestamp === "number" && envelope.timestamp > 0
+            ? envelope.timestamp
+            : undefined;
+        const messageIdForHook = timestamp ? String(timestamp) : undefined;
+        void runSilentMessageIngest({
+          enabled: true,
+          event: {
+            from: senderDisplay,
+            content: pendingBodyText,
+            timestamp,
+            metadata: {
+              to: groupId,
+              provider: "signal",
+              surface: "signal",
+              messageId: messageIdForHook,
+              originatingChannel: "signal",
+              originatingTo: groupId,
+              senderName: senderDisplay,
+            },
+          },
+          ctx: {
+            channelId: "signal",
+            accountId: deps.accountId,
+            conversationId: groupId,
+          },
+          log: logVerbose,
+          logPrefix: "signal",
+        });
+      }
+
       return;
     }
 
