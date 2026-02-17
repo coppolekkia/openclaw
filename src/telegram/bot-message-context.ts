@@ -144,10 +144,9 @@ export const buildTelegramMessageContext = async ({
   groupAllowFrom,
   ackReactionScope,
   logger,
-  resolveGroupActivation,
   resolveGroupRequireMention,
   resolveTelegramGroupConfig,
-  apiRoot,
+  apiRoot: _apiRoot,
 }: BuildTelegramMessageContextParams) => {
   const msg = primaryCtx.message;
   recordChannelActivity({
