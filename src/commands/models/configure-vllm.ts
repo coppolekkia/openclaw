@@ -93,7 +93,11 @@ export async function modelsConfigureVllmCommand(opts: ConfigureVllmOptions, run
       baseUrl,
       modelId,
     });
-    return applyDefaultModelPrimaryUpdate({ cfg: config, modelRaw: modelRef, field: "model" });
+    return applyDefaultModelPrimaryUpdate({
+      cfg: config,
+      modelRaw: modelRef,
+      field: "model",
+    });
   });
 
   logConfigUpdated(runtime);
