@@ -319,6 +319,7 @@ export type PresenceEntry = {
 };
 
 export type GatewaySessionsDefaults = {
+  modelProvider?: string | null;
   model: string | null;
   contextTokens: number | null;
 };
@@ -393,12 +394,16 @@ export type GatewaySessionRow = {
   thinkingLevel?: string;
   verboseLevel?: string;
   reasoningLevel?: string;
+  thinkingModelOverride?: string;
+  codingModelOverride?: string;
   elevatedLevel?: string;
   inputTokens?: number;
   outputTokens?: number;
   totalTokens?: number;
   model?: string;
   modelProvider?: string;
+  projectDir?: string;
+  workspaceDir?: string;
   contextTokens?: number;
 };
 
@@ -564,3 +569,63 @@ export type LogEntry = {
   message?: string | null;
   meta?: Record<string, unknown> | null;
 };
+
+export type AgentHierarchyUsage = {
+  inputTokens: number;
+  outputTokens: number;
+  cacheReadTokens: number;
+  cacheWriteTokens: number;
+  costUsd: number;
+  durationMs: number;
+  toolCalls: number;
+};
+
+export type AgentDelegationMetrics = {
+  sent: number;
+  received: number;
+  pending: number;
+  completed: number;
+  rejected: number;
+  interactionCount: number;
+};
+
+export type AgentHierarchyNode = {
+  sessionKey: string;
+  runId?: string;
+  agentId?: string;
+  agentRole?: string;
+  label?: string;
+  task?: string;
+  model?: string;
+  status: "running" | "completed" | "error" | "pending" | "idle";
+  startedAt?: number;
+  endedAt?: number;
+  children: AgentHierarchyNode[];
+  usage?: AgentHierarchyUsage;
+  interactionCount?: number;
+  delegations?: AgentDelegationMetrics;
+};
+
+export type CollaborationEdge = {
+  source: string;
+  target: string;
+  type:
+    | "proposal"
+    | "challenge"
+    | "agreement"
+    | "decision"
+    | "clarification"
+    | "delegation"
+    | "request"
+    | "approval"
+    | "rejection";
+  topic?: string;
+};
+
+export type AgentHierarchyResult = {
+  roots: AgentHierarchyNode[];
+  collaborationEdges?: CollaborationEdge[];
+  updatedAt: number;
+};
+
+export type EventLogEntry = { ts: number; event: string; payload?: unknown };

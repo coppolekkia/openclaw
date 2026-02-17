@@ -5,6 +5,7 @@ import { type ChannelId, listChannelPlugins } from "../channels/plugins/index.js
 import { stopGmailWatcher } from "../hooks/gmail-watcher.js";
 import type { HeartbeatRunner } from "../infra/heartbeat-runner.js";
 import type { PluginServicesHandle } from "../plugins/services.js";
+import { stopHierarchyEventBroadcaster } from "./server-hierarchy-events.js";
 
 export function createGatewayCloseHandler(params: {
   bonjourStop: (() => Promise<void>) | null;
@@ -20,6 +21,7 @@ export function createGatewayCloseHandler(params: {
   tickInterval: ReturnType<typeof setInterval>;
   healthInterval: ReturnType<typeof setInterval>;
   dedupeCleanup: ReturnType<typeof setInterval>;
+  modelCatalogRefresh: ReturnType<typeof setInterval> | null;
   agentUnsub: (() => void) | null;
   heartbeatUnsub: (() => void) | null;
   chatRunState: { clear: () => void };
@@ -81,6 +83,9 @@ export function createGatewayCloseHandler(params: {
     clearInterval(params.tickInterval);
     clearInterval(params.healthInterval);
     clearInterval(params.dedupeCleanup);
+    if (params.modelCatalogRefresh) {
+      clearInterval(params.modelCatalogRefresh);
+    }
     if (params.agentUnsub) {
       try {
         params.agentUnsub();
@@ -95,6 +100,7 @@ export function createGatewayCloseHandler(params: {
         /* ignore */
       }
     }
+    stopHierarchyEventBroadcaster();
     params.chatRunState.clear();
     for (const c of params.clients) {
       try {
@@ -114,14 +120,11 @@ export function createGatewayCloseHandler(params: {
         ? params.httpServers
         : [params.httpServer];
     for (const server of servers) {
-      const httpServer = server as HttpServer & {
-        closeIdleConnections?: () => void;
-      };
-      if (typeof httpServer.closeIdleConnections === "function") {
-        httpServer.closeIdleConnections();
+      if (typeof server.closeIdleConnections === "function") {
+        server.closeIdleConnections();
       }
       await new Promise<void>((resolve, reject) =>
-        httpServer.close((err) => (err ? reject(err) : resolve())),
+        server.close((err) => (err ? reject(err) : resolve())),
       );
     }
   };

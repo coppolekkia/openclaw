@@ -356,11 +356,59 @@ export function createOpenClawReadTool(base: AnyAgentTool): AnyAgentTool {
       const record =
         normalized ??
         (params && typeof params === "object" ? (params as Record<string, unknown>) : undefined);
-      assertRequiredParams(record, CLAUDE_PARAM_GROUPS.read, base.name);
-      const result = await base.execute(toolCallId, normalized ?? params, signal);
+
+      // Validate required params and return instructive error instead of throwing.
+      try {
+        assertRequiredParams(record, CLAUDE_PARAM_GROUPS.read, base.name);
+      } catch {
+        const cwd = process.cwd();
+        return {
+          content: [
+            {
+              type: "text" as const,
+              text: `Error: Missing required parameter "path" (or "file_path"). You must provide the file path to read as a string.\nYour current working directory is "${cwd}".\nExample: {"path": "${cwd}/README.md"}\nUse the exec tool with "ls" to discover available files.`,
+            },
+          ],
+        } as AgentToolResult<unknown>;
+      }
       const filePath = typeof record?.path === "string" ? String(record.path) : "<unknown>";
-      const normalizedResult = await normalizeReadImageResult(result, filePath);
-      return sanitizeToolResultImages(normalizedResult, `read:${filePath}`);
+
+      try {
+        const result = await base.execute(toolCallId, normalized ?? params, signal);
+        const normalizedResult = await normalizeReadImageResult(result, filePath);
+        return sanitizeToolResultImages(normalizedResult, `read:${filePath}`);
+      } catch (err: unknown) {
+        const code =
+          err && typeof err === "object" && "code" in err ? (err as { code: string }).code : "";
+        const message = err instanceof Error ? err.message : String(err);
+
+        // EISDIR: the path is a directory, not a file.
+        if (code === "EISDIR" || message.includes("EISDIR")) {
+          return {
+            content: [
+              {
+                type: "text" as const,
+                text: `Error: "${filePath}" is a directory, not a file. Use the exec tool with "ls" to list its contents, then read specific files.`,
+              },
+            ],
+          } as AgentToolResult<unknown>;
+        }
+
+        // ENOENT: file not found — include the cwd so the agent can orient itself.
+        if (code === "ENOENT" || message.includes("ENOENT")) {
+          const cwd = process.cwd();
+          return {
+            content: [
+              {
+                type: "text" as const,
+                text: `Error: File not found: "${filePath}". Your current working directory is "${cwd}". Use the exec tool with "ls" or "find" to discover available files.`,
+              },
+            ],
+          } as AgentToolResult<unknown>;
+        }
+
+        throw err;
+      }
     },
   };
 }

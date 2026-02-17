@@ -5,41 +5,56 @@ export const TAB_GROUPS = [
   { label: "chat", tabs: ["chat"] },
   {
     label: "control",
-    tabs: ["overview", "channels", "instances", "sessions", "usage", "cron"],
+    tabs: ["overview", "channels", "providers", "instances", "sessions", "usage", "health", "cron"],
   },
-  { label: "agent", tabs: ["agents", "skills", "nodes"] },
-  { label: "settings", tabs: ["config", "debug", "logs"] },
+  { label: "agent", tabs: ["agents", "hierarchy", "skills", "nodes", "voice"] },
+  { label: "settings", tabs: ["config", "security", "debug", "logs"] },
+  { label: "integrations", tabs: ["twitter", "resources"] },
 ] as const;
 
 export type Tab =
   | "agents"
   | "overview"
   | "channels"
+  | "providers"
   | "instances"
   | "sessions"
   | "usage"
+  | "health"
   | "cron"
+  | "hierarchy"
   | "skills"
   | "nodes"
+  | "voice"
   | "chat"
   | "config"
+  | "security"
   | "debug"
-  | "logs";
+  | "logs"
+  | "twitter"
+  | "resources";
 
 const TAB_PATHS: Record<Tab, string> = {
   agents: "/agents",
   overview: "/overview",
   channels: "/channels",
+  providers: "/providers",
   instances: "/instances",
   sessions: "/sessions",
   usage: "/usage",
+  health: "/health",
   cron: "/cron",
+  hierarchy: "/hierarchy",
   skills: "/skills",
   nodes: "/nodes",
+  voice: "/voice",
   chat: "/chat",
   config: "/config",
+  security: "/security",
   debug: "/debug",
   logs: "/logs",
+  twitter: "/twitter",
+  resources: "/resources",
 };
 
 const PATH_TO_TAB = new Map(Object.entries(TAB_PATHS).map(([tab, path]) => [path, tab as Tab]));
@@ -133,24 +148,38 @@ export function iconForTab(tab: Tab): IconName {
       return "barChart";
     case "channels":
       return "link";
+    case "providers":
+      return "plug";
     case "instances":
       return "radio";
     case "sessions":
       return "fileText";
     case "usage":
       return "barChart";
+    case "health":
+      return "activity";
     case "cron":
       return "loader";
+    case "hierarchy":
+      return "gitBranch";
     case "skills":
       return "zap";
     case "nodes":
       return "monitor";
+    case "voice":
+      return "smartphone";
     case "config":
       return "settings";
+    case "security":
+      return "shield";
     case "debug":
       return "bug";
     case "logs":
       return "scrollText";
+    case "twitter":
+      return "twitter";
+    case "resources":
+      return "puzzle";
     default:
       return "folder";
   }

@@ -1,6 +1,7 @@
 import path from "node:path";
 import type { OpenClawConfig } from "../config/config.js";
 import { resolveStateDir } from "../config/paths.js";
+import type { AgentRole } from "../config/types.agents.js";
 import {
   DEFAULT_AGENT_ID,
   normalizeAgentId,
@@ -18,6 +19,7 @@ type ResolvedAgentConfig = {
   name?: string;
   workspace?: string;
   agentDir?: string;
+  persona?: string;
   model?: AgentEntry["model"];
   skills?: AgentEntry["skills"];
   memorySearch?: AgentEntry["memorySearch"];
@@ -109,6 +111,10 @@ export function resolveAgentConfig(
     name: typeof entry.name === "string" ? entry.name : undefined,
     workspace: typeof entry.workspace === "string" ? entry.workspace : undefined,
     agentDir: typeof entry.agentDir === "string" ? entry.agentDir : undefined,
+    persona:
+      typeof (entry as Record<string, unknown>).persona === "string"
+        ? ((entry as Record<string, unknown>).persona as string)
+        : undefined,
     model:
       typeof entry.model === "string" || (entry.model && typeof entry.model === "object")
         ? entry.model
@@ -201,4 +207,45 @@ export function resolveAgentDir(cfg: OpenClawConfig, agentId: string) {
   }
   const root = resolveStateDir(process.env);
   return path.join(root, "agents", id, "agent");
+}
+
+/* ---------------------------------------------------------------------------
+ * Agent hierarchy roles (fork-only: delegation + collaboration support).
+ * ------------------------------------------------------------------------- */
+
+/** Numeric rank per role — higher = more authority. */
+export const AGENT_ROLE_RANK: Record<AgentRole, number> = {
+  worker: 0,
+  specialist: 1,
+  lead: 2,
+  orchestrator: 3,
+} as const;
+
+const VALID_ROLES = new Set<string>(Object.keys(AGENT_ROLE_RANK));
+
+/** Resolve the hierarchy role for a given agent (defaults to "specialist"). */
+export function resolveAgentRole(cfg: OpenClawConfig, agentId: string): AgentRole {
+  const entry = resolveAgentEntry(cfg, normalizeAgentId(agentId));
+  const raw = (entry as Record<string, unknown> | undefined)?.role;
+  if (typeof raw === "string" && VALID_ROLES.has(raw)) {
+    return raw as AgentRole;
+  }
+  // Defaults role from agents.defaults.role
+  const defaultRole = (cfg.agents?.defaults as Record<string, unknown> | undefined)?.role;
+  if (typeof defaultRole === "string" && VALID_ROLES.has(defaultRole)) {
+    return defaultRole as AgentRole;
+  }
+  return "specialist";
+}
+
+/** Whether `spawnerRole` is allowed to spawn agents with `targetRole`. */
+export function canSpawnRole(spawnerRole: AgentRole, targetRole: AgentRole): boolean {
+  return AGENT_ROLE_RANK[spawnerRole] >= AGENT_ROLE_RANK[targetRole];
+}
+
+/** Resolve delegation direction between two roles (always allowed; direction indicates flow). */
+export function canDelegate(fromRole: AgentRole, toRole: AgentRole): "downward" | "upward" {
+  const fromRank = AGENT_ROLE_RANK[fromRole];
+  const toRank = AGENT_ROLE_RANK[toRole];
+  return fromRank >= toRank ? "downward" : "upward";
 }

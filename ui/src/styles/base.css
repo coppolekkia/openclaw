@@ -193,6 +193,11 @@
   box-sizing: border-box;
 }
 
+/* Astro island custom elements must be transparent to CSS grid */
+nav-island {
+  display: contents;
+}
+
 html,
 body {
   height: 100%;
@@ -239,13 +244,6 @@ html.theme-transition::view-transition-new(theme) {
   html.theme-transition::view-transition-new(theme) {
     animation: none !important;
   }
-}
-
-openclaw-app {
-  display: block;
-  position: relative;
-  z-index: 1;
-  min-height: 100vh;
 }
 
 a {

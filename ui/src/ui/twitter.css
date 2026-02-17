@@ -1,0 +1,244 @@
+/* Twitter dashboard styles */
+
+.twitter-view {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* Tabs */
+.twitter-tabs {
+  display: flex;
+  gap: 0.5rem;
+  padding: 1rem 1rem 0;
+  border-bottom: 2px solid var(--border-light);
+  background: var(--bg-base);
+}
+
+.tab-button {
+  padding: 0.75rem 1.5rem;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -2px;
+  transition: all 0.2s ease;
+}
+
+.tab-button:hover {
+  color: var(--text);
+  background: var(--bg-surface);
+}
+
+.tab-button.active {
+  color: var(--color-primary);
+  border-bottom-color: var(--color-primary);
+}
+
+/* Tab content */
+.twitter-content {
+  flex: 1;
+  overflow-y: auto;
+  position: relative;
+}
+
+.tab-panel {
+  display: none;
+  padding: 1rem;
+  height: 100%;
+}
+
+.tab-panel.active {
+  display: block;
+}
+
+/* Loading states */
+.loading,
+.error {
+  padding: 2rem;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.error {
+  color: var(--error);
+}
+
+.spinner {
+  border: 3px solid var(--border-light);
+  border-top: 3px solid var(--color-primary);
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  animation: spin 1s linear infinite;
+  margin: 0 auto 1rem;
+}
+
+@keyframes spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+/* Graph container */
+.graph-container {
+  width: 100%;
+  height: calc(100vh - 150px);
+  min-height: 600px;
+  background: var(--bg-surface);
+  border-radius: 0.5rem;
+  border: 1px solid var(--border-light);
+}
+
+.graph-loading,
+.graph-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: var(--text-muted);
+}
+
+.graph-error {
+  color: var(--error);
+}
+
+.alerts-section {
+  margin-bottom: 1.5rem;
+}
+
+.alert {
+  padding: 0.75rem 1rem;
+  margin-bottom: 0.5rem;
+  border-radius: 0.25rem;
+  border-left: 4px solid;
+}
+
+.alert-low {
+  background: var(--bg-info);
+  border-color: var(--color-info);
+}
+
+.alert-medium {
+  background: var(--bg-warn);
+  border-color: var(--color-warn);
+}
+
+.alert-high,
+.alert-critical {
+  background: var(--bg-error);
+  border-color: var(--error);
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.stat-card {
+  background: var(--bg-surface);
+  padding: 1rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--border-light);
+}
+
+.stat-label {
+  font-size: 0.875rem;
+  color: var(--text-muted);
+  margin-bottom: 0.5rem;
+}
+
+.stat-value {
+  font-size: 1.75rem;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 0.25rem;
+}
+
+.stat-change {
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.stat-change.positive {
+  color: var(--success);
+}
+
+.stat-change.negative {
+  color: var(--error);
+}
+
+.stat-meta {
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}
+
+.tweets-section {
+  margin-bottom: 2rem;
+}
+
+.tweets-section h3 {
+  font-size: 1.25rem;
+  margin-bottom: 1rem;
+}
+
+.tweets-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.tweet-card {
+  background: var(--bg-surface);
+  padding: 1rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--border-light);
+}
+
+.tweet-text {
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  margin-bottom: 0.75rem;
+  color: var(--text);
+}
+
+.tweet-metrics {
+  display: flex;
+  gap: 1rem;
+  font-size: 0.875rem;
+  color: var(--text-muted);
+  margin-bottom: 0.5rem;
+}
+
+.engagement-rate {
+  margin-left: auto;
+  color: var(--color-primary);
+  font-weight: 500;
+}
+
+.tweet-meta {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.view-footer {
+  margin-top: 2rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border-light);
+}
+
+.last-updated {
+  font-size: 0.875rem;
+  color: var(--text-muted);
+  text-align: center;
+}

@@ -2,8 +2,10 @@ import type { SlashCommand } from "@mariozechner/pi-tui";
 import { listChatCommands, listChatCommandsForConfig } from "../auto-reply/commands-registry.js";
 import { formatThinkingLevels, listThinkingLevelLabels } from "../auto-reply/thinking.js";
 import type { OpenClawConfig } from "../config/types.js";
+import { getMarkdownSlashCommands } from "./markdown-commands.js";
+import { listThemeNames } from "./theme/theme-registry.js";
 
-const VERBOSE_LEVELS = ["on", "off"];
+const VERBOSE_LEVELS = ["off", "compact", "full"];
 const REASONING_LEVELS = ["on", "off"];
 const ELEVATED_LEVELS = ["on", "off", "ask", "full"];
 const ACTIVATION_LEVELS = ["mention", "always"];
@@ -44,6 +46,7 @@ export function getSlashCommands(options: SlashCommandOptions = {}): SlashComman
     { name: "status", description: "Show gateway status summary" },
     { name: "agent", description: "Switch agent (or open picker)" },
     { name: "agents", description: "Open agent picker" },
+    { name: "agent-type", description: "Switch agent personality/definition" },
     { name: "session", description: "Switch session (or open picker)" },
     { name: "sessions", description: "Open session picker" },
     {
@@ -113,6 +116,25 @@ export function getSlashCommands(options: SlashCommandOptions = {}): SlashComman
           label: value,
         })),
     },
+    {
+      name: "theme",
+      description: "Switch color theme",
+      getArgumentCompletions: (prefix) =>
+        listThemeNames()
+          .filter((v) => v.startsWith(prefix.toLowerCase()))
+          .map((value) => ({ value, label: value })),
+    },
+    { name: "context", description: "Show context window usage" },
+    {
+      name: "export",
+      description: "Export conversation (markdown|json)",
+      getArgumentCompletions: (prefix) =>
+        ["markdown", "json"]
+          .filter((v) => v.startsWith(prefix.toLowerCase()))
+          .map((value) => ({ value, label: value })),
+    },
+    { name: "doctor", description: "Run diagnostics check" },
+    { name: "stats", description: "Show session statistics" },
     { name: "abort", description: "Abort active run" },
     { name: "new", description: "Reset the session" },
     { name: "reset", description: "Reset the session" },
@@ -135,6 +157,15 @@ export function getSlashCommands(options: SlashCommandOptions = {}): SlashComman
     }
   }
 
+  // Merge markdown-defined commands (from ~/.openclaw/commands/*.md)
+  const mdCommands = getMarkdownSlashCommands();
+  for (const cmd of mdCommands) {
+    if (!seen.has(cmd.name)) {
+      seen.add(cmd.name);
+      commands.push(cmd);
+    }
+  }
+
   return commands;
 }
 
@@ -146,15 +177,21 @@ export function helpText(options: SlashCommandOptions = {}): string {
     "/commands",
     "/status",
     "/agent <id> (or /agents)",
+    "/agent-type <definition-id>",
     "/session <key> (or /sessions)",
     "/model <provider/model> (or /models)",
     `/think <${thinkLevels}>`,
-    "/verbose <on|off>",
+    "/verbose <off|compact|full>",
     "/reasoning <on|off>",
     "/usage <off|tokens|full>",
     "/elevated <on|off|ask|full>",
     "/elev <on|off|ask|full>",
     "/activation <mention|always>",
+    "/theme <name>",
+    "/context",
+    "/export <markdown|json> [path]",
+    "/doctor",
+    "/stats",
     "/new or /reset",
     "/abort",
     "/settings",

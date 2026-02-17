@@ -1,6 +1,9 @@
+import { getDetectedProviderIds } from "../commands/providers/detection.js";
 import { type OpenClawConfig, loadConfig } from "../config/config.js";
+import { normalizeProviderId } from "../providers/core/normalization.js";
 import { resolveOpenClawAgentDir } from "./agent-paths.js";
 import { ensureOpenClawModelsJson } from "./models-config.js";
+import { discoverSupplementalModels } from "./supplemental-models.js";
 
 export type ModelCatalogEntry = {
   id: string;
@@ -62,6 +65,22 @@ export function resetModelCatalogCacheForTest() {
   importPiSdk = defaultImportPiSdk;
 }
 
+/**
+ * Invalidate the cached model catalog so the next call to
+ * `loadModelCatalog()` re-reads `models.json` from disk.
+ * Safe to call in production (e.g. after auth login refreshes models.json).
+ *
+ * IMPORTANT: This is called automatically when:
+ * - User completes auth login (new provider becomes available)
+ * - Auth profile is added/removed (gateway auth handlers)
+ * - Provider configuration changes
+ * - Periodic model catalog refresh (gateway maintenance timer)
+ */
+export function invalidateModelCatalogCache(): void {
+  modelCatalogPromise = null;
+  hasLoggedModelCatalogError = false;
+}
+
 // Test-only escape hatch: allow mocking the dynamic import to simulate transient failures.
 export function __setModelCatalogImportForTest(loader?: () => Promise<PiSdkModule>) {
   importPiSdk = loader ?? defaultImportPiSdk;
@@ -113,10 +132,12 @@ export async function loadModelCatalog(params?: {
         if (!id) {
           continue;
         }
-        const provider = String(entry?.provider ?? "").trim();
-        if (!provider) {
+        const providerRaw = String(entry?.provider ?? "").trim();
+        if (!providerRaw) {
           continue;
         }
+        // Normalize provider ID to canonical form
+        const provider = normalizeProviderId(providerRaw);
         const name = String(entry?.name ?? id).trim() || id;
         const contextWindow =
           typeof entry?.contextWindow === "number" && entry.contextWindow > 0
@@ -127,6 +148,24 @@ export async function loadModelCatalog(params?: {
         models.push({ id, name, provider, contextWindow, reasoning, input });
       }
       applyOpenAICodexSparkFallback(models);
+
+      // Discover supplemental models from provider APIs (Anthropic, OpenAI).
+      // These fill gaps in pi-ai's static catalog. Dedup by canonical key (provider/model)
+      // ensures no conflicts when pi-ai already includes a model or when multiple
+      // supplemental sources return the same model.
+      const seen = new Set(models.map((m) => `${m.provider}/${m.id}`));
+      try {
+        const supplemental = await discoverSupplementalModels({ agentDir });
+        for (const sup of supplemental) {
+          const canonicalKey = `${sup.provider}/${sup.id}`;
+          if (!seen.has(canonicalKey)) {
+            models.push(sup);
+            seen.add(canonicalKey);
+          }
+        }
+      } catch {
+        // Discovery failed — continue with existing models only.
+      }
 
       if (models.length === 0) {
         // If we found nothing, don't cache this result so we can try again.
@@ -159,6 +198,30 @@ export function modelSupportsVision(entry: ModelCatalogEntry | undefined): boole
 }
 
 /**
+ * Load models from the catalog, filtered to only include models from detected providers.
+ * This ensures users only see models they can actually use.
+ */
+export async function loadAvailableModels(params?: {
+  config?: OpenClawConfig;
+  useCache?: boolean;
+}): Promise<ModelCatalogEntry[]> {
+  const cfg = params?.config ?? loadConfig();
+  const catalog = await loadModelCatalog({ config: cfg, useCache: params?.useCache });
+
+  // Get detected provider IDs
+  const detectedProviders = new Set(getDetectedProviderIds(cfg).map((id) => id.toLowerCase()));
+
+  // If no providers are detected/configured, do not expose the full catalog.
+  // Showing all models here leaks unavailable options into selectors.
+  if (detectedProviders.size === 0) {
+    return [];
+  }
+
+  // Filter to only include models from detected providers
+  return catalog.filter((entry) => detectedProviders.has(entry.provider.toLowerCase()));
+}
+
+/**
  * Find a model in the catalog by provider and model ID.
  */
 export function findModelInCatalog(
@@ -173,4 +236,33 @@ export function findModelInCatalog(
       entry.provider.toLowerCase() === normalizedProvider &&
       entry.id.toLowerCase() === normalizedModelId,
   );
+}
+
+/**
+ * Date-suffix pattern for versioned/snapshot model IDs.
+ * Matches IDs ending with `-YYYYMMDD` or `-YYYY-MM-DD`.
+ */
+const DATE_SUFFIX_RE = /-\d{8}$|-\d{4}-\d{2}-\d{2}$/;
+
+/**
+ * Check whether a catalog entry represents the "latest" (canonical) version
+ * of a model rather than a date-pinned snapshot.
+ *
+ * Models whose ID ends with a date stamp (e.g. `claude-opus-4-5-20251101`,
+ * `gpt-4o-2024-11-20`) are considered snapshots and excluded by this filter.
+ */
+export function isLatestModel(entry: ModelCatalogEntry): boolean {
+  // Allow canonical Anthropic models that use date suffixes
+  if (entry.id === "claude-3-5-sonnet-20241022" || entry.id === "claude-3-5-haiku-20241022") {
+    return true;
+  }
+  return !DATE_SUFFIX_RE.test(entry.id);
+}
+
+/**
+ * Filter a catalog to only include "latest" (canonical / non-dated) models.
+ * Useful for showing users a concise list without redundant snapshots.
+ */
+export function getLatestModels(catalog: ModelCatalogEntry[]): ModelCatalogEntry[] {
+  return catalog.filter(isLatestModel);
 }

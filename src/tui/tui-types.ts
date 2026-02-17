@@ -63,6 +63,11 @@ export type GatewayStatusSummary = {
     }>;
   };
   providerSummary?: string[];
+  mcpServers?: Array<{
+    name: string;
+    tools: number;
+    transport?: string;
+  }>;
   queuedSystemEvents?: string[];
   sessions?: {
     paths?: string[];
@@ -90,6 +95,7 @@ export type TuiStateAccess = {
   sessionScope: SessionScope;
   agents: AgentSummary[];
   currentAgentId: string;
+  currentAgentDefinitionId: string | null;
   currentSessionKey: string;
   currentSessionId: string | null;
   activeChatRunId: string | null;
@@ -104,4 +110,6 @@ export type TuiStateAccess = {
   activityStatus: string;
   statusTimeout: ReturnType<typeof setTimeout> | null;
   lastCtrlCAt: number;
+  /** Timestamp (ms) when the current run started (first delta received). */
+  runStartedAt: number | null;
 };

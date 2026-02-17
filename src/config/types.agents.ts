@@ -22,6 +22,14 @@ export type AgentConfig = {
   id: string;
   default?: boolean;
   name?: string;
+  /** Agent role in the delegation hierarchy. */
+  role?: AgentRole;
+  /** Agent capabilities for capability-based routing. */
+  capabilities?: string[];
+  /** Agent expertise domains. */
+  expertise?: string[];
+  /** Agent availability mode. */
+  availability?: "auto" | "manual";
   workspace?: string;
   agentDir?: string;
   model?: AgentModelConfig;
@@ -64,6 +72,9 @@ export type AgentConfig = {
   };
   tools?: AgentToolsConfig;
 };
+
+/** Hierarchy role for agent delegation and collaboration. */
+export type AgentRole = "orchestrator" | "lead" | "specialist" | "worker";
 
 export type AgentsConfig = {
   defaults?: AgentDefaultsConfig;

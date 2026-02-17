@@ -269,6 +269,12 @@ export const OpenClawSchema = z
           )
           .optional(),
         order: z.record(z.string(), z.array(z.string())).optional(),
+        accountTags: z
+          .record(
+            z.string(), // provider
+            z.record(z.string(), z.string()), // tag -> profileId
+          )
+          .optional(),
         cooldowns: z
           .object({
             billingBackoffHours: z.number().positive().optional(),
@@ -537,6 +543,12 @@ export const OpenClawSchema = z
               })
               .strict()
               .optional(),
+          })
+          .strict()
+          .optional(),
+        modelCatalog: z
+          .object({
+            refreshIntervalSeconds: z.number().int().nonnegative().optional(),
           })
           .strict()
           .optional(),

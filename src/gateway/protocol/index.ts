@@ -52,7 +52,6 @@ import {
   ChannelsStatusParamsSchema,
   type ChannelsStatusResult,
   ChannelsStatusResultSchema,
-  type ChatAbortParams,
   ChatAbortParamsSchema,
   type ChatEvent,
   ChatEventSchema,
@@ -97,9 +96,7 @@ import {
   DevicePairListParamsSchema,
   type DevicePairRejectParams,
   DevicePairRejectParamsSchema,
-  type DeviceTokenRevokeParams,
   DeviceTokenRevokeParamsSchema,
-  type DeviceTokenRotateParams,
   DeviceTokenRotateParamsSchema,
   type ExecApprovalsGetParams,
   ExecApprovalsGetParamsSchema,
@@ -142,7 +139,6 @@ import {
   MeshWorkflowPlanSchema,
   type ModelsListParams,
   ModelsListParamsSchema,
-  type NodeDescribeParams,
   NodeDescribeParamsSchema,
   type NodeEventParams,
   NodeEventParamsSchema,
@@ -162,7 +158,6 @@ import {
   NodePairRequestParamsSchema,
   type NodePairVerifyParams,
   NodePairVerifyParamsSchema,
-  type NodeRenameParams,
   NodeRenameParamsSchema,
   type PollParams,
   PollParamsSchema,
@@ -242,8 +237,8 @@ const ajv = new (AjvPkg as unknown as new (opts?: object) => import("ajv").defau
   removeAdditional: false,
 });
 
-export const validateConnectParams = ajv.compile<ConnectParams>(ConnectParamsSchema);
-export const validateRequestFrame = ajv.compile<RequestFrame>(RequestFrameSchema);
+export const validateConnectParams = ajv.compile(ConnectParamsSchema);
+export const validateRequestFrame = ajv.compile(RequestFrameSchema);
 export const validateResponseFrame = ajv.compile<ResponseFrame>(ResponseFrameSchema);
 export const validateEventFrame = ajv.compile<EventFrame>(EventFrameSchema);
 export const validateSendParams = ajv.compile(SendParamsSchema);
@@ -266,27 +261,17 @@ export const validateAgentsFilesGetParams = ajv.compile<AgentsFilesGetParams>(
 export const validateAgentsFilesSetParams = ajv.compile<AgentsFilesSetParams>(
   AgentsFilesSetParamsSchema,
 );
-export const validateNodePairRequestParams = ajv.compile<NodePairRequestParams>(
-  NodePairRequestParamsSchema,
-);
-export const validateNodePairListParams = ajv.compile<NodePairListParams>(NodePairListParamsSchema);
-export const validateNodePairApproveParams = ajv.compile<NodePairApproveParams>(
-  NodePairApproveParamsSchema,
-);
-export const validateNodePairRejectParams = ajv.compile<NodePairRejectParams>(
-  NodePairRejectParamsSchema,
-);
-export const validateNodePairVerifyParams = ajv.compile<NodePairVerifyParams>(
-  NodePairVerifyParamsSchema,
-);
-export const validateNodeRenameParams = ajv.compile<NodeRenameParams>(NodeRenameParamsSchema);
-export const validateNodeListParams = ajv.compile<NodeListParams>(NodeListParamsSchema);
-export const validateNodeDescribeParams = ajv.compile<NodeDescribeParams>(NodeDescribeParamsSchema);
-export const validateNodeInvokeParams = ajv.compile<NodeInvokeParams>(NodeInvokeParamsSchema);
-export const validateNodeInvokeResultParams = ajv.compile<NodeInvokeResultParams>(
-  NodeInvokeResultParamsSchema,
-);
-export const validateNodeEventParams = ajv.compile<NodeEventParams>(NodeEventParamsSchema);
+export const validateNodePairRequestParams = ajv.compile(NodePairRequestParamsSchema);
+export const validateNodePairListParams = ajv.compile(NodePairListParamsSchema);
+export const validateNodePairApproveParams = ajv.compile(NodePairApproveParamsSchema);
+export const validateNodePairRejectParams = ajv.compile(NodePairRejectParamsSchema);
+export const validateNodePairVerifyParams = ajv.compile(NodePairVerifyParamsSchema);
+export const validateNodeRenameParams = ajv.compile(NodeRenameParamsSchema);
+export const validateNodeListParams = ajv.compile(NodeListParamsSchema);
+export const validateNodeDescribeParams = ajv.compile(NodeDescribeParamsSchema);
+export const validateNodeInvokeParams = ajv.compile(NodeInvokeParamsSchema);
+export const validateNodeInvokeResultParams = ajv.compile(NodeInvokeResultParamsSchema);
+export const validateNodeEventParams = ajv.compile(NodeEventParamsSchema);
 export const validateSessionsListParams = ajv.compile<SessionsListParams>(SessionsListParamsSchema);
 export const validateSessionsPreviewParams = ajv.compile<SessionsPreviewParams>(
   SessionsPreviewParamsSchema,
@@ -306,11 +291,11 @@ export const validateSessionsCompactParams = ajv.compile<SessionsCompactParams>(
 );
 export const validateSessionsUsageParams =
   ajv.compile<SessionsUsageParams>(SessionsUsageParamsSchema);
-export const validateConfigGetParams = ajv.compile<ConfigGetParams>(ConfigGetParamsSchema);
-export const validateConfigSetParams = ajv.compile<ConfigSetParams>(ConfigSetParamsSchema);
-export const validateConfigApplyParams = ajv.compile<ConfigApplyParams>(ConfigApplyParamsSchema);
-export const validateConfigPatchParams = ajv.compile<ConfigPatchParams>(ConfigPatchParamsSchema);
-export const validateConfigSchemaParams = ajv.compile<ConfigSchemaParams>(ConfigSchemaParamsSchema);
+export const validateConfigGetParams = ajv.compile(ConfigGetParamsSchema);
+export const validateConfigSetParams = ajv.compile(ConfigSetParamsSchema);
+export const validateConfigApplyParams = ajv.compile(ConfigApplyParamsSchema);
+export const validateConfigPatchParams = ajv.compile(ConfigPatchParamsSchema);
+export const validateConfigSchemaParams = ajv.compile(ConfigSchemaParamsSchema);
 export const validateWizardStartParams = ajv.compile<WizardStartParams>(WizardStartParamsSchema);
 export const validateWizardNextParams = ajv.compile<WizardNextParams>(WizardNextParamsSchema);
 export const validateWizardCancelParams = ajv.compile<WizardCancelParams>(WizardCancelParamsSchema);
@@ -336,21 +321,11 @@ export const validateCronUpdateParams = ajv.compile<CronUpdateParams>(CronUpdate
 export const validateCronRemoveParams = ajv.compile<CronRemoveParams>(CronRemoveParamsSchema);
 export const validateCronRunParams = ajv.compile<CronRunParams>(CronRunParamsSchema);
 export const validateCronRunsParams = ajv.compile<CronRunsParams>(CronRunsParamsSchema);
-export const validateDevicePairListParams = ajv.compile<DevicePairListParams>(
-  DevicePairListParamsSchema,
-);
-export const validateDevicePairApproveParams = ajv.compile<DevicePairApproveParams>(
-  DevicePairApproveParamsSchema,
-);
-export const validateDevicePairRejectParams = ajv.compile<DevicePairRejectParams>(
-  DevicePairRejectParamsSchema,
-);
-export const validateDeviceTokenRotateParams = ajv.compile<DeviceTokenRotateParams>(
-  DeviceTokenRotateParamsSchema,
-);
-export const validateDeviceTokenRevokeParams = ajv.compile<DeviceTokenRevokeParams>(
-  DeviceTokenRevokeParamsSchema,
-);
+export const validateDevicePairListParams = ajv.compile(DevicePairListParamsSchema);
+export const validateDevicePairApproveParams = ajv.compile(DevicePairApproveParamsSchema);
+export const validateDevicePairRejectParams = ajv.compile(DevicePairRejectParamsSchema);
+export const validateDeviceTokenRotateParams = ajv.compile(DeviceTokenRotateParamsSchema);
+export const validateDeviceTokenRevokeParams = ajv.compile(DeviceTokenRevokeParamsSchema);
 export const validateExecApprovalsGetParams = ajv.compile<ExecApprovalsGetParams>(
   ExecApprovalsGetParamsSchema,
 );
@@ -377,10 +352,10 @@ export const validateMeshStatusParams = ajv.compile<MeshStatusParams>(MeshStatus
 export const validateMeshRetryParams = ajv.compile<MeshRetryParams>(MeshRetryParamsSchema);
 export const validateChatHistoryParams = ajv.compile(ChatHistoryParamsSchema);
 export const validateChatSendParams = ajv.compile(ChatSendParamsSchema);
-export const validateChatAbortParams = ajv.compile<ChatAbortParams>(ChatAbortParamsSchema);
-export const validateChatInjectParams = ajv.compile<ChatInjectParams>(ChatInjectParamsSchema);
+export const validateChatAbortParams = ajv.compile(ChatAbortParamsSchema);
+export const validateChatInjectParams = ajv.compile(ChatInjectParamsSchema);
 export const validateChatEvent = ajv.compile(ChatEventSchema);
-export const validateUpdateRunParams = ajv.compile<UpdateRunParams>(UpdateRunParamsSchema);
+export const validateUpdateRunParams = ajv.compile(UpdateRunParamsSchema);
 export const validateWebLoginStartParams =
   ajv.compile<WebLoginStartParams>(WebLoginStartParamsSchema);
 export const validateWebLoginWaitParams = ajv.compile<WebLoginWaitParams>(WebLoginWaitParamsSchema);
@@ -420,6 +395,32 @@ export function formatValidationErrors(errors: ErrorObject[] | null | undefined)
   }
   return unique.join("; ");
 }
+
+// Zod-based validators for schemas not compiled through AJV.
+import { FsPickDirectoryParamsSchema } from "./schema/fs.js";
+import { ProjectsListParamsSchema } from "./schema/projects.js";
+
+export function validateFsPickDirectoryParams(data: unknown): boolean {
+  return FsPickDirectoryParamsSchema.safeParse(data).success;
+}
+export function validateProjectsListParams(data: unknown): boolean {
+  return ProjectsListParamsSchema.safeParse(data).success;
+}
+
+// models.cooldowns accepts an optional empty object — keep the validator
+// AJV-shaped (has `.errors`) so the caller can use `formatValidationErrors`.
+export const validateModelsCooldownsParams: {
+  (data: unknown): boolean;
+  errors?: import("ajv").ErrorObject[] | null;
+} = Object.assign(
+  (data: unknown): boolean => {
+    if (data === undefined || data === null) {
+      return true;
+    }
+    return typeof data === "object" && !Array.isArray(data);
+  },
+  { errors: null as import("ajv").ErrorObject[] | null },
+);
 
 export {
   ConnectParamsSchema,

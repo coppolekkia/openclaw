@@ -65,6 +65,11 @@ export async function patchSession(
     thinkingLevel?: string | null;
     verboseLevel?: string | null;
     reasoningLevel?: string | null;
+    model?: string | null;
+    thinkingModel?: string | null;
+    codingModel?: string | null;
+    projectDir?: string | null;
+    workspaceDir?: string | null;
   },
 ) {
   if (!state.client || !state.connected) {
@@ -82,6 +87,21 @@ export async function patchSession(
   }
   if ("reasoningLevel" in patch) {
     params.reasoningLevel = patch.reasoningLevel;
+  }
+  if ("model" in patch) {
+    params.model = patch.model;
+  }
+  if ("thinkingModel" in patch) {
+    params.thinkingModel = patch.thinkingModel;
+  }
+  if ("codingModel" in patch) {
+    params.codingModel = patch.codingModel;
+  }
+  if ("projectDir" in patch) {
+    params.projectDir = patch.projectDir;
+  }
+  if ("workspaceDir" in patch) {
+    params.workspaceDir = patch.workspaceDir;
   }
   try {
     await state.client.request("sessions.patch", params);
@@ -112,6 +132,51 @@ export async function deleteSession(state: SessionsState, key: string): Promise<
   } catch (err) {
     state.sessionsError = String(err);
     return false;
+  } finally {
+    state.sessionsLoading = false;
+  }
+}
+
+export async function previewSession(state: SessionsState, key: string): Promise<string | null> {
+  if (!state.client || !state.connected) {
+    return null;
+  }
+  try {
+    const res = await state.client.request<{ preview?: string }>("sessions.preview", { key });
+    return res?.preview ?? null;
+  } catch (err) {
+    state.sessionsError = String(err);
+    return null;
+  }
+}
+
+export async function resetSession(state: SessionsState, key: string) {
+  if (!state.client || !state.connected) {
+    return;
+  }
+  state.sessionsLoading = true;
+  state.sessionsError = null;
+  try {
+    await state.client.request("sessions.reset", { key });
+    await loadSessions(state);
+  } catch (err) {
+    state.sessionsError = String(err);
+  } finally {
+    state.sessionsLoading = false;
+  }
+}
+
+export async function compactSession(state: SessionsState, key: string) {
+  if (!state.client || !state.connected) {
+    return;
+  }
+  state.sessionsLoading = true;
+  state.sessionsError = null;
+  try {
+    await state.client.request("sessions.compact", { key });
+    await loadSessions(state);
+  } catch (err) {
+    state.sessionsError = String(err);
   } finally {
     state.sessionsLoading = false;
   }

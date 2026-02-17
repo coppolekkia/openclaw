@@ -28,6 +28,8 @@ export type GatewaySessionRow = {
   thinkingLevel?: string;
   verboseLevel?: string;
   reasoningLevel?: string;
+  thinkingModelOverride?: string;
+  codingModelOverride?: string;
   elevatedLevel?: string;
   sendPolicy?: "allow" | "deny";
   inputTokens?: number;
@@ -53,6 +55,11 @@ export type GatewayAgentRow = {
     emoji?: string;
     avatar?: string;
     avatarUrl?: string;
+  };
+  model?: {
+    effective: string;
+    override?: string;
+    isSystemDefault: boolean;
   };
 };
 

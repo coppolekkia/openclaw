@@ -27,6 +27,32 @@ export type AgentModelListConfig = {
   fallbacks?: string[];
 };
 
+export type ModelByComplexityConfig = {
+  /**
+   * Enable complexity-based model routing for prompts.
+   *
+   * When enabled, OpenClaw can pick different models for trivial/moderate/complex tasks.
+   * This does not change tool availability or agent capabilities.
+   */
+  enabled?: boolean;
+  /**
+   * Auto-pick models from the configured allowlist based on detected complexity.
+   *
+   * When true, OpenClaw will select "fast" models for trivial tasks, "balanced" models
+   * for moderate tasks, and "powerful" models for complex tasks (falling back as needed).
+   *
+   * This is intended to power the "Auto" model selector UX without requiring an explicit
+   * per-complexity mapping.
+   */
+  autoPickFromPool?: boolean;
+  /** Model override for trivial tasks (provider/model or alias). */
+  trivial?: string;
+  /** Model override for moderate tasks (provider/model or alias). */
+  moderate?: string;
+  /** Model override for complex tasks (provider/model or alias). */
+  complex?: string;
+};
+
 export type AgentContextPruningConfig = {
   mode?: "off" | "cache-ttl";
   /** TTL to consider cache expired (duration string, default unit: minutes). */
@@ -124,16 +150,35 @@ export type CliBackendConfig = {
 };
 
 export type AgentDefaultsConfig = {
+  /** Default hierarchy role for agents without an explicit role. Default: "specialist". */
+  role?: import("./types.agents.js").AgentRole;
+  /**
+   * Optional default persona override for agents that don't specify `agents.list[].persona`.
+   *
+   * See `agents.list[].persona` for resolution rules.
+   */
+  persona?: string;
   /** Primary model and fallbacks (provider/model). */
   model?: AgentModelListConfig;
   /** Optional image-capable model and fallbacks (provider/model). */
   imageModel?: AgentModelListConfig;
+  /** Optional tool-use/system-operations model and fallbacks (provider/model). */
+  toolModel?: AgentModelListConfig;
+  /** Optional coding-specialized model and fallbacks (provider/model). */
+  codingModel?: AgentModelListConfig;
+  /** Optional complexity-based model routing overrides. */
+  modelByComplexity?: ModelByComplexityConfig;
   /** Model catalog with optional aliases (full provider/model keys). */
   models?: Record<string, AgentModelEntryConfig>;
   /** Agent working directory (preferred). Used as the default cwd for agent runs. */
   workspace?: string;
   /** Optional repository root for system prompt runtime line (overrides auto-detect). */
   repoRoot?: string;
+  /** Projects directory configuration (root dir and naming convention). */
+  projects?: {
+    rootDir?: string;
+    namingConvention?: "kebab-case" | "snake_case" | "camelCase" | "PascalCase";
+  };
   /** Skip bootstrap (BOOTSTRAP.md creation, etc.) for pre-configured deployments. */
   skipBootstrap?: boolean;
   /** Max chars for injected bootstrap files before truncation (default: 20000). */
@@ -164,6 +209,8 @@ export type AgentDefaultsConfig = {
   contextPruning?: AgentContextPruningConfig;
   /** Compaction tuning and pre-compaction memory flush behavior. */
   compaction?: AgentCompactionConfig;
+  /** Custom model capability patterns (pattern → partial capabilities). */
+  modelPatterns?: Record<string, Record<string, unknown>>;
   /** Vector memory search configuration (per-agent overrides supported). */
   memorySearch?: MemorySearchConfig;
   /** Default thinking level when no /think directive is present. */
@@ -234,6 +281,26 @@ export type AgentDefaultsConfig = {
   };
   /** Max concurrent agent runs across all conversations. Default: 1 (sequential). */
   maxConcurrent?: number;
+  /**
+   * Delegation automation defaults.
+   *
+   * These settings are opt-in and do not change delegation behavior unless enabled.
+   */
+  delegation?: {
+    /**
+     * When enabled, the gateway will automatically trigger the assignee/reviewer agent
+     * after a delegation is created, so work starts without manual prompting.
+     *
+     * Default: false
+     */
+    autoRun?: boolean;
+    /**
+     * Debounce window to batch multiple delegations for the same agent into a single run.
+     *
+     * Default: 1200ms
+     */
+    debounceMs?: number;
+  };
   /** Sub-agent defaults (spawned via sessions_spawn). */
   subagents?: {
     /** Max concurrent sub-agent runs (global lane: "subagent"). Default: 1. */
@@ -248,6 +315,12 @@ export type AgentDefaultsConfig = {
     model?: string | { primary?: string; fallbacks?: string[] };
     /** Default thinking level for spawned sub-agents (e.g. "off", "low", "medium", "high"). */
     thinking?: string;
+    /**
+     * Announce mode for sub-agent results:
+     * - "system" (default): wraps result in background task format for main agent to summarize
+     * - "direct": injects agent response directly with identity (emoji + name), like Slack threading
+     */
+    announceMode?: "system" | "direct";
   };
   /** Optional sandbox settings for non-main sessions. */
   sandbox?: {
