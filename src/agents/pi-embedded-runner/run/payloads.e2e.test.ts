@@ -321,7 +321,7 @@ describe("buildEmbeddedRunPayloads", () => {
   it("shows mutating tool errors even when assistant output exists", () => {
     const payloads = buildPayloads({
       assistantTexts: ["Done."],
-      lastAssistant: { stopReason: "end_turn" } as AssistantMessage,
+      lastAssistant: { stopReason: "end_turn" } as unknown as AssistantMessage,
       lastToolError: { toolName: "write", error: "file missing" },
     });
 
@@ -334,7 +334,7 @@ describe("buildEmbeddedRunPayloads", () => {
   it("does not treat session_status read failures as mutating when explicitly flagged", () => {
     const payloads = buildPayloads({
       assistantTexts: ["Status loaded."],
-      lastAssistant: { stopReason: "end_turn" } as AssistantMessage,
+      lastAssistant: { stopReason: "end_turn" } as unknown as AssistantMessage,
       lastToolError: {
         toolName: "session_status",
         error: "model required",
@@ -359,7 +359,7 @@ describe("buildEmbeddedRunPayloads", () => {
 
     const payloads = buildPayloads({
       assistantTexts: [warningText ?? ""],
-      lastAssistant: { stopReason: "end_turn" } as AssistantMessage,
+      lastAssistant: { stopReason: "end_turn" } as unknown as AssistantMessage,
       lastToolError: {
         toolName: "write",
         error: "file missing",
