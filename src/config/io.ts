@@ -26,6 +26,7 @@ import {
   applyTalkApiKey,
 } from "./defaults.js";
 import { restoreEnvVarRefs } from "./env-preserve.js";
+import { resolveConfigEnvProfiles } from "./env-profiles.js";
 import {
   MissingEnvVarError,
   containsEnvVarReference,
@@ -500,13 +501,16 @@ function resolveConfigForRead(
   resolvedIncludes: unknown,
   env: NodeJS.ProcessEnv,
 ): ConfigReadResolution {
+  // Resolve $env profile directives AFTER $include but BEFORE ${VAR} substitution.
+  const withEnvProfiles = resolveConfigEnvProfiles(resolvedIncludes, env);
+
   // Apply config.env to process.env BEFORE substitution so ${VAR} can reference config-defined vars.
-  if (resolvedIncludes && typeof resolvedIncludes === "object" && "env" in resolvedIncludes) {
-    applyConfigEnvVars(resolvedIncludes as OpenClawConfig, env);
+  if (withEnvProfiles && typeof withEnvProfiles === "object" && "env" in withEnvProfiles) {
+    applyConfigEnvVars(withEnvProfiles as OpenClawConfig, env);
   }
 
   return {
-    resolvedConfigRaw: resolveConfigEnvVars(resolvedIncludes, env),
+    resolvedConfigRaw: resolveConfigEnvVars(withEnvProfiles, env),
     // Capture env snapshot after substitution for write-time ${VAR} restoration.
     envSnapshotForRestore: { ...env } as Record<string, string | undefined>,
   };
