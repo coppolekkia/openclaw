@@ -398,7 +398,8 @@ export const telegramPlugin: ChannelPlugin<ResolvedTelegramAccount, TelegramProb
         }
       }
       ctx.log?.info(`[${account.accountId}] starting provider${telegramBotLabel}`);
-      return getTelegramRuntime().channel.telegram.monitorTelegramProvider({ // Address reviewer comments: ensuring apiRoot is utilized
+      return getTelegramRuntime().channel.telegram.monitorTelegramProvider({
+        // Address reviewer comments: ensuring apiRoot is utilized
         token,
         accountId: account.accountId,
         config: ctx.cfg,
