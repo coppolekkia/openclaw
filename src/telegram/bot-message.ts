@@ -20,6 +20,7 @@ type TelegramMessageProcessorDeps = Omit<
   replyToMode: ReplyToMode;
   streamMode: TelegramStreamMode;
   textLimit: number;
+  apiRoot?: string;
   opts: Pick<TelegramBotOptions, "token">;
 };
 
@@ -43,6 +44,7 @@ export const createTelegramMessageProcessor = (deps: TelegramMessageProcessorDep
     replyToMode,
     streamMode,
     textLimit,
+    apiRoot,
     opts,
   } = deps;
 
@@ -70,6 +72,7 @@ export const createTelegramMessageProcessor = (deps: TelegramMessageProcessorDep
       resolveGroupActivation,
       resolveGroupRequireMention,
       resolveTelegramGroupConfig,
+      apiRoot,
     });
     if (!context) {
       return;
