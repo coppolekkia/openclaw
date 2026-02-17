@@ -1096,14 +1096,6 @@ export const registerTelegramHandlers = (deps: RegisterTelegramHandlerParams) =>
         sendOversizeWarning: true,
         oversizeLogMessage: "media exceeds size limit",
       });
-        ctx,
-        msg,
-        chatId,
-        resolvedThreadId,
-        storeAllowFrom,
-        sendOversizeWarning: true,
-        oversizeLogMessage: "media exceeds size limit",
-      });
     } catch (err) {
       runtime.error?.(danger(`handler failed: ${String(err)}`));
     }
