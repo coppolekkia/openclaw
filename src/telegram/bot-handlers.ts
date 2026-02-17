@@ -1078,13 +1078,7 @@ export const registerTelegramHandlers = ({
 
       let media: Awaited<ReturnType<typeof resolveMedia>> = null;
       try {
-        media = await resolveMedia(
-          ctx,
-          mediaMaxBytes,
-          opts.token,
-          opts.proxyFetch,
-          deps.apiRoot,
-        );
+        media = await resolveMedia(ctx, mediaMaxBytes, opts.token, opts.proxyFetch, deps.apiRoot);
       } catch (mediaErr) {
         const errMsg = String(mediaErr);
         if (errMsg.includes("exceeds") && errMsg.includes("MB limit")) {

@@ -50,7 +50,8 @@ async function noteTelegramUserIdHelp(prompter: WizardPrompter, apiRoot: string)
     [
       `1) DM your bot, then read from.id in \`${formatCliCommand("openclaw logs --follow")}\` (safest)`,
       `2) Or call ${apiRoot}/bot<bot_token>/getUpdates and read message.from.id`,
-      "3) Third-party: DM @userinfobot or @getidsbot" + (isCustomApi ? " (only works on official Telegram)" : ""),
+      "3) Third-party: DM @userinfobot or @getidsbot" +
+        (isCustomApi ? " (only works on official Telegram)" : ""),
       `Docs: ${formatDocsLink("/telegram")}`,
       "Website: https://openclaw.ai",
     ].join("\n"),
