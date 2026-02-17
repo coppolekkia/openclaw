@@ -675,7 +675,7 @@ async function processMessageWithPipeline(params: {
   void core.channel.session
     .updateLastRoute({
       storePath,
-      sessionKey: route.sessionKey,
+      sessionKey: route.mainSessionKey,
       deliveryContext: {
         channel: "googlechat",
         to: `googlechat:${spaceId}`,
